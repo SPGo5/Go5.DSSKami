@@ -58,11 +58,10 @@
 
 /* 7 day buttons (kami date buttons) */
 .km-list { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 16px; margin: 4px 0 26px; padding: 0 4px; box-sizing: border-box; }
-.km-day { width: 100%; padding: 14px 12px 15px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; font: inherit; }
-.km-day .km-tag   { font-family: 'Cinzel', serif; font-size: 14px; font-weight: 700; letter-spacing: 0.08em; }
+.km-day { width: 100%; min-height: 128px; justify-content: center; padding: 14px 12px 15px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; font: inherit; }
+.km-day .km-tag   { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700; letter-spacing: 0.08em; }   /* biggest text of the button */
 .km-day .km-date  { font-family: 'Crimson Pro', serif; font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
-.km-day .km-title { font-family: 'Crimson Pro', serif; font-size: 17px; line-height: 1.25; }
-.km-day .km-label { font-family: 'Crimson Pro', serif; font-size: 20px; font-weight: 700; line-height: 1.25; }
+.km-day .km-title, .km-day .km-label { font-family: 'Crimson Pro', serif; font-size: 15px; font-weight: 400; font-style: normal; line-height: 1.3; text-transform: none; }
 .km-day .km-cut   { font-size: 22px; margin-top: 2px; letter-spacing: 2px; }
 .km-day.is-today  { border-width: 2.5px; border-color: var(--sky); }
 .km-day.is-wait   { opacity: 0.55; }
@@ -352,7 +351,7 @@ function getTimeGreeting() { const h = new Date().getHours(); return h<12?'Good 
 // ── Full screen toggle (browser only; the installed app is already full screen) ──
 const KM_ICON_FS_ON  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
 const KM_ICON_FS_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
-function kmIsApp() { return !!((window.matchMedia && window.matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches) || navigator.standalone); }
+function kmIsApp() { if (document.fullscreenElement || document.webkitFullscreenElement) return false; return !!((window.matchMedia && window.matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches) || navigator.standalone); }
 function kmFsOK() { const d = document; return !kmIsApp() && !!(d.fullscreenEnabled || d.webkitFullscreenEnabled); }
 function kmFsOn() { const d = document; return !!(d.fullscreenElement || d.webkitFullscreenElement); }
 function kmFsToggle() {
@@ -371,6 +370,8 @@ const KM_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','
 const KM_CUT = '💇‍♀️💇‍♂️';
 let kmBusy = false, kmPicker = null, kmLoadedKey = '', kmWeek = [];
 
+// "FEELING HAPPY" -> "Feeling happy" (regular text, not all caps)
+function kmSentence(t) { t = String(t).toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); }
 function kmPad2(n) { return (n < 10 ? '0' : '') + n; }
 function kmOffsetDate(off) { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + off); }
 function kmDateText(d) { return kmPad2(d.m) + '/' + kmPad2(d.d) + '/' + d.y; }
@@ -405,7 +406,7 @@ function kmDayButton(day, i) {
   else if (day.wait) { add('km-title', '…'); b.classList.add('is-wait'); b.disabled = true; }
   else {
     if (day.title) add('km-title', day.title + ':');
-    if (day.label) add('km-label', day.label);
+    if (day.label) add('km-label', kmSentence(day.label));
     if (!day.title && !day.label) add('km-title', 'Tap to read');
     if (day.positive) { b.classList.add('is-pos', 'sp-btn--invite'); add('km-cut', KM_CUT); }
   }
