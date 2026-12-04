@@ -1,0 +1,2 @@
+# Splash pool for Kami: one DIRECT image link per line (# = note). One is picked at random each time the app opens.
+https://i.postimg.cc/6pZ3W739/Boddhisattva-haircut-fpmt-org-image.png
