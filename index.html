@@ -2,7 +2,7 @@
   ════════════════════════════════════════════════════════════
   KAMI 髪 (DSS Kami, haircut advice) — SPGo PORTAL — DESIGN SYSTEM RULES FOR CLAUDE
   ════════════════════════════════════════════════════════════
-  Independent app (repo Go5.Kami). Part of the SPGo design system, sibling of GYO and Kosame DSS.
+  Independent app (repo Go5.DSSKami). Part of the SPGo design system, sibling of GYO and Kosame DSS.
   Shared design (colours, fonts, buttons, pop-ups, date picker, header, footer):
     https://spgo5.github.io/Go5.SHARED/spgo-core.css   spgo-core.js   spgo-extras.js
   Shared settings you can edit as txt files (Go5.SHARED): header.txt, footer.txt, footer-logos.txt, textcolors.txt, hanviet.txt
@@ -23,7 +23,7 @@
   - Advice text: "Title:\n'🔵 LABEL'\nlonger text". 🔵 = positive (do it), ⬛ = negative (don't). The markers are NOT shown on the buttons;
     positive = lime glowing button + 💇‍♀️💇‍♂️, negative = standard navy button. The pop-up shows the full cell text.
   - The 7 day buttons are loaded as soon as the date selection page opens (Today … T+6).
-  - Google sign-in redirect address = this page's address → add  https://spgo5.github.io/Go5.Kami/index.html  to
+  - Google sign-in redirect address = this page's address → add  https://spgo5.github.io/Go5.DSSKami/index.html  to
     "Authorized redirect URIs" in Google Cloud Console.
   - Visit counter uses Stats sheet key "visits_kami" (add the row to enable).
   ════════════════════════════════════════════════════════════
@@ -33,7 +33,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="only light">
+  <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#00004a">
   <link rel="manifest" href="manifest.json">
   <title>Kami 髪</title>
@@ -57,8 +57,9 @@
 #kami-splash-bg { }   /* animated by SPGo.splash */
 
 /* 7 day buttons (kami date buttons) */
-.km-list { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 16px; margin: 4px 0 26px; padding: 0 4px; box-sizing: border-box; }
-.km-day { width: 100%; min-height: 128px; justify-content: center; padding: 14px 12px 15px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; font: inherit; }
+.km-list { width: 100%; max-width: 420px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 4px 0 26px; padding: 0 4px; box-sizing: border-box; }
+/* each button is only as big as its content: the same space all round (top = bottom = left = right) */
+.km-day { flex: 0 1 auto; width: auto; max-width: calc(50% - 6px); min-width: 0; padding: 14px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; font: inherit; }
 .km-day .km-tag   { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700; letter-spacing: 0.08em; }   /* biggest text of the button */
 .km-day .km-date  { font-family: 'Crimson Pro', serif; font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
 .km-day .km-title, .km-day .km-label { font-family: 'Crimson Pro', serif; font-size: 15px; font-weight: 400; font-style: normal; line-height: 1.3; text-transform: none; }
@@ -66,13 +67,11 @@
 .km-day.is-today  { border-width: 2.5px; border-color: var(--sky); }
 .km-day.is-wait   { opacity: 0.55; }
 /* OVERRIDE of the shared pressable-button rule (Kami only): positive days are lime and glow / pop by themselves */
-.km-day.is-pos { --btn-bg: var(--btn-positive-bg); --btn-fg: var(--btn-positive-fg); --btn-glow: var(--btn-positive-glow); border-color: #e9ff70; }
+.km-day.is-pos { --btn-bg: linear-gradient(145deg, #e4ff3a, #c6f000); --btn-fg: var(--btn-positive-fg); --btn-glow: var(--btn-positive-glow); border-color: #e9ff70; color-scheme: dark; forced-color-adjust: none; }
 .km-day.is-pos .km-date { color: rgba(0,0,115,0.55); }
 
 .km-lookup { width: 66%; max-width: 277px; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 8px; }
 .km-pop-sub { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 0.06em; color: var(--navy); margin-bottom: 10px; }
-.km-fs { position: fixed; left: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 9990; width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,40,0.55) !important; color: rgba(255,255,255,0.75) !important; display: none; align-items: center; justify-content: center; cursor: pointer; -webkit-appearance: none; appearance: none; }
-.km-fs svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 </head>
 <body>
@@ -120,11 +119,7 @@
 
 <!-- LOGIN -->
 <div id="screen-kami-login" class="screen active" data-screen-name="Login">
-  <div class="sp-header">
-    <div class="sp-header-name">DSS Kami 髪</div>
-    <img class="sp-header-logo" src="https://i.postimg.cc/Jn0gckSD/Boddhisattva-cutting-hai.png" alt="Kami">
-    <div class="sp-header-sub">DS (iii) Ajisai</div>
-  </div>
+  <div class="sp-header" data-header="app-header.txt" data-name="DSS Kami 髪" data-logo="https://i.postimg.cc/Jn0gckSD/Boddhisattva-cutting-hai.png" data-sub="DS (iii) Ajisai"></div>
   <div class="card" onclick="startGoogleLogin()" style="max-width:320px;width:100%;justify-content:center;gap:12px;cursor:pointer;">
     <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
     <span style="font-family:'Cinzel',serif;font-size:14px;color:white;">Sign in with Google</span>
@@ -157,11 +152,10 @@
 <div id="screen-kami-main" class="screen sp-has-bg" data-screen-name="Kami">
   <div class="sp-page-bg"></div>
   <div class="sp-page-bg-dim"></div>
-  <div class="sp-header">
-    <div class="sp-header-name">DSS Kami 髪</div>
-    <img class="sp-header-logo" src="https://i.postimg.cc/Jn0gckSD/Boddhisattva-cutting-hai.png" alt="Kami">
-    <div class="sp-header-sub">DS (iii) Ajisai</div>
+  <div class="inner-header" id="km-back-row" style="max-width:420px; width:100%; display:none;">
+    <button class="back-btn" type="button" onclick="kmBackToKosame()">‹<span class="back-btn-label">Kosame DSS</span></button>
   </div>
+  <div class="sp-header" data-header="app-header.txt" data-name="DSS Kami 髪" data-logo="https://i.postimg.cc/Jn0gckSD/Boddhisattva-cutting-hai.png" data-sub="DS (iii) Ajisai"></div>
   <div class="km-list" id="km-list"></div>
   <div id="km-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
   <button class="sp-btn km-lookup" id="km-lookup" type="button">Look Up</button>
@@ -179,7 +173,6 @@
 </div>
 
 <div id="km-busy" class="sp-busy"><div class="sp-busy-text" id="km-busy-text">Searching</div></div>
-<button id="km-fs" class="km-fs" type="button" aria-label="Full screen" onclick="kmFsToggle()"></button>
 
 <script src="https://spgo5.github.io/Go5.SHARED/spgo-core.js"></script>
 <script src="https://spgo5.github.io/Go5.SHARED/spgo-extras.js"></script>
@@ -319,7 +312,10 @@ function checkOAuthReturn() {
 }
 
 // ── Home state: splash first ──
-function setHomeState() { goTo('screen-kami-splash'); }
+// Opened from Kosame (Kosame's "Kami Haircut Advice" button): skip the splash, show a back button that returns to Kosame
+function kmFromKosame() { try { return new URLSearchParams(location.search).get('from') === 'kosame'; } catch (e) { return false; } }
+function kmBackToKosame() { location.href = '../Go5.DSSKosame/index.html?resume=1'; }
+function setHomeState() { if (kmFromKosame()) kamiEnter(); else goTo('screen-kami-splash'); }
 
 // ── Logout ──
 function toggleLogoutPopup() {
@@ -358,9 +354,7 @@ function kmFsToggle() {
   const d = document, e = d.documentElement;
   try { const p = kmFsOn() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.catch) p.catch(function () {}); } catch (x) {}
 }
-function kmFsIcon() { const b = document.getElementById('km-fs'); if (!b) return; b.style.display = kmFsOK() ? 'flex' : 'none'; b.innerHTML = kmFsOn() ? KM_ICON_FS_ON : KM_ICON_FS_OFF; }
-document.addEventListener('fullscreenchange', kmFsIcon);
-document.addEventListener('webkitfullscreenchange', kmFsIcon);
+function kmFsIcon() {}
 
 // ================================================================
 // KAMI DATE BUTTONS
@@ -426,7 +420,9 @@ function kmLoadWeek() {
   const waiting = [];
   for (let i = 0; i < KM_DAYS; i++) { const d = kmOffsetDate(i); waiting.push({ y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), wait: true }); }
   kmRenderWeek(waiting);
+  kmBusyShow('Loading');
   gasJsonp('action=kami&y=' + t.getFullYear() + '&m=' + (t.getMonth() + 1) + '&d=' + t.getDate() + '&n=' + KM_DAYS + '&email=' + encodeURIComponent(kmSavedEmail()), function (data) {
+    kmBusyHide();
     if (!data || !Array.isArray(data.days)) {
       kmRenderWeek(waiting.map(function (w) { return { y: w.y, m: w.m, d: w.d, error: 'no_date' }; }));
       kmShowPop('Something went wrong', '', data && data.error === 'not_registered' ? 'Your account is not registered.' : 'The server replied: ' + ((data && data.error) || 'unexpected answer') + ' (the backend may need to be redeployed).');
@@ -435,6 +431,7 @@ function kmLoadWeek() {
     kmWeek = data.days; kmLoadedKey = key;
     kmRenderWeek(kmWeek);
   }, function (err) {
+    kmBusyHide();
     kmRenderWeek(waiting.map(function (w) { return { y: w.y, m: w.m, d: w.d, error: 'no_date' }; }));
     kmShowPop('Connection problem', '', 'The server could not be reached (' + err + '). Please try again.');
   }, 25000);
@@ -453,7 +450,7 @@ function kmLookupDate(y, m, d) {
   }, function (err) { done(); kmShowPop('Connection problem', '', 'The server could not be reached (' + err + '). Please try again.'); }, 25000);
 }
 
-function kamiEnter() { kmFsToggleEnter(); goTo('screen-kami-main'); kmLoadWeek(); }
+function kamiEnter() { kmFsToggleEnter(); goTo('screen-kami-main'); document.getElementById('km-back-row').style.display = kmFromKosame() ? 'flex' : 'none'; kmLoadWeek(); }
 function kmFsToggleEnter() { if (kmFsOK() && !kmFsOn()) kmFsToggle(); }
 
 document.addEventListener('click', function(e) {
@@ -472,7 +469,7 @@ function kmStart() {
   document.getElementById('km-lookup').addEventListener('click', function () { const v = kmPicker.get(); kmLookupDate(v.y, v.m, v.d); });
   SPGo.splash({ list: 'splashes.txt', fallback: ['https://i.postimg.cc/6pZ3W739/Boddhisattva-haircut-fpmt-org-image.png'], key: 'kami_last_splash', splash: 'kami-splash-bg' });
   SPGo.footer();
-  kmFsIcon();
+  SPGo.header();
   checkOAuthReturn();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kmStart); else kmStart();
