@@ -33,7 +33,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
   <meta name="theme-color" content="#00004a">
   <link rel="manifest" href="manifest.json">
   <title>Kami 髪</title>
@@ -42,7 +43,7 @@
   <meta name="application-name" content="Kami 髪">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300&family=Klee+One&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Corinthia&display=swap" rel="stylesheet">
   <meta property="og:title" content="Kami 髪 · DS (iii) Ajisai">
   <meta property="og:image" content="https://i.postimg.cc/Jn0gckSD/Boddhisattva-cutting-hai.png">
   <link rel="icon" type="image/png" href="https://i.postimg.cc/Jn0gckSD/Boddhisattva-cutting-hai.png">
@@ -67,7 +68,7 @@
 .km-day.is-today  { border-width: 2.5px; border-color: var(--sky); }
 .km-day.is-wait   { opacity: 0.55; }
 /* OVERRIDE of the shared pressable-button rule (Kami only): positive days are lime and glow / pop by themselves */
-.km-day.is-pos { --btn-bg: linear-gradient(145deg, #e4ff3a, #c6f000); --btn-fg: var(--btn-positive-fg); --btn-glow: var(--btn-positive-glow); border-color: #e9ff70; color-scheme: dark; forced-color-adjust: none; }
+.km-day.is-pos { --btn-bg: linear-gradient(145deg, #e4ff3a, #c6f000); --btn-fg: var(--btn-positive-fg); --btn-glow: var(--btn-positive-glow); border-color: #e9ff70; }
 .km-day.is-pos .km-date { color: rgba(0,0,115,0.55); }
 
 .km-lookup { width: 66%; max-width: 277px; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 8px; }
@@ -164,7 +165,7 @@
 
 <!-- Full advice pop-up (X top right) -->
 <div id="km-pop" class="sp-pop">
-  <div class="sp-pop-card light-box">
+  <div class="sp-pop-card light-box sp-oracle-card">
     <button class="sp-pop-x" type="button" aria-label="Close">✕</button>
     <div class="sp-pop-title" id="km-pop-title"></div>
     <div class="km-pop-sub" id="km-pop-sub"></div>
