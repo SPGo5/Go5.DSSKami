@@ -189,11 +189,11 @@ function renderScreen(screenId) {
 function goTo(screenId, _fromPopState) {
   renderScreen(screenId);
   if (!_fromPopState) {
-    try { history.pushState({ spgoScreen: screenId }, '', location.pathname + location.hash); } catch(e) {}
+    try { history.pushState({ spgoScreen: screenId }, '', location.pathname + location.search + location.hash); } catch(e) {}
   }
 }
 window.addEventListener('popstate', function(e) { goTo((e.state && e.state.spgoScreen) || 'screen-kami-main', true); });
-try { history.replaceState({ spgoScreen: 'screen-kami-main' }, '', location.pathname + location.hash); } catch(e) {}
+try { history.replaceState({ spgoScreen: 'screen-kami-main' }, '', location.pathname + location.search + location.hash); } catch(e) {}
 
 // ── JSONP helper ──
 function gasJsonp(params, onSuccess, onError, timeoutMs) {
