@@ -1,39 +1,31 @@
 <!--
   ════════════════════════════════════════════════════════════
-  DSS JIKAN 時間 (Jikan = hours: the 12 hours of a day) — SPGo PORTAL — DESIGN SYSTEM RULES FOR CLAUDE
+  KAMI 髪 (DSS Kami, haircut advice) — SPGo PORTAL — DESIGN SYSTEM RULES FOR CLAUDE
   ════════════════════════════════════════════════════════════
-  Independent app (repo Go5.DSSJikan), spun off from Kosame DSS (its "Hours" button opens this app, the same way it opens Kami).
-  Part of the SPGo design system, sibling of GYO, Kosame DSS and Kami.
+  Independent app (repo Go5.DSSKami). Part of the SPGo design system, sibling of GYO and Kosame DSS.
   Shared design (colours, fonts, buttons, pop-ups, date picker, header, footer):
     https://spgo5.github.io/Go5.SHARED/spgo-core.css   spgo-core.js   spgo-extras.js
-  Shared settings you can edit as txt files (Go5.SHARED): header.txt, footer.txt, footer-logos.txt, textcolors.txt, hanviet.txt, hours.txt
+  Shared settings you can edit as txt files (Go5.SHARED): header.txt, footer.txt, footer-logos.txt, textcolors.txt, hanviet.txt
 
   RULES:
-  1. PRESSABLE BUTTONS follow the shared rule in spgo-core.css (class "sp-btn"). Do NOT restyle buttons locally unless the owner asks.
-     An app may only OVERRIDE the colours, and every override MUST carry a comment "OVERRIDE of the shared pressable-button rule".
-     Overrides in this page: the quick date buttons (.hr-quick button, same as Kosame).
-  2. DATE PICKER = SPGo.datePicker (shared). Never build a local one.
-  3. HEADER = <div class="sp-header"> (texts/logo in app-header.txt).  FOOTER = <div class="sp-footer" data-stat="visits_jikan">.
+  1. PRESSABLE BUTTONS follow the shared rule in spgo-core.css (class "sp-btn": glow + slight pop on hover/press).
+     Do NOT restyle buttons locally unless the owner asks. An app may only OVERRIDE the colours (--btn-bg, --btn-fg, --btn-glow),
+     and every override MUST carry a comment  "OVERRIDE of the shared pressable-button rule".
+     Overrides in this page (Kami only): the positive day buttons (.km-day.is-pos) — lime colours + they glow and pop by themselves
+     (class sp-btn--invite) as an invitation to select.
+  2. DATE PICKER = SPGo.datePicker (shared): [📅] [Day] [Month] [Year] + monthly calendar pop-up. Never build a local one.
+  3. HEADER = <div class="sp-header"> (app name, logo, section) — sizes/fonts from Go5.SHARED/header.txt.
+     FOOTER = <div class="sp-footer" data-stat="visits_kami"> — texts/sizes/logo pool from footer.txt / footer-logos.txt.
   4. POP-UP = shared .sp-pop / .sp-pop-card / .sp-pop-x (X at the top right).
-  5. NEVER redeclare spgo-core.js globals with let/const/var. Assign only.
+  5. NEVER redeclare spgo-core.js globals with let/const/var. Assign only. (Redeclaring causes SyntaxError, crashes login.)
   6. NEVER call updateProfileCorner() inside a portal's setHomeState() override.
-  7. Buttons are never red. Warnings in text use the shared .warning-text.
-
-  HOW IT WORKS
-  - Kosame's "🕖 Hours" button opens  ../Go5.DSSJikan/index.html?from=kosame&y=YYYY&m=M&d=D  -> this page skips the splash and shows the
-    12 hours of that date. The back button returns to  ../Go5.DSSKosame/index.html?resume=1&y=…&m=…&d=…  (Kosame's date picker shows that date).
-  - Opened on its own (no ?from=kosame): login -> splash -> date selection -> the 12 hours.
-  - Tier 1 only (like before). Everyone else gets a "DST subscription's required" message. The backend checks the tier too (action=hour).
-  - Backend (same Apps Script web app as Kosame): action=stars&y&m&d (the date block on top) and action=hour&y&m&d&h=<branch char>&email=…
-    (Kosame_DSS_Hour.gs). Hour list: /Go5.SHARED/hours.txt. Good = blue, bad = red, OK mark = blue box (shared CSS .star-cols).
-  - Sign-in is shared with the other apps (same browser storage on spgo5.github.io): if you are logged in to Kosame you are logged in here.
-  - Google sign-in redirect address = this page's address → add  https://spgo5.github.io/Go5.DSSJikan/index.html  to
-    "Authorized redirect URIs" in Google Cloud Console (only needed when someone signs in on this page itself).
-  - Visit counter uses Stats sheet key "visits_jikan" (add the row to enable).
-  - HOUR BUTTON COLOURS: when the grid loads, all 12 hours are read first, then each button is coloured by the rules in jikan-rules.txt
-    (this repo): colours, the words searched (破 貴登 乙 🆗 ...), and the rules (top / bottom / border). Edit that txt file, not this page.
-    The two-tone button is an OVERRIDE of the shared pressable-button rule (backgrounds only, via --hr-top-c / --hr-bot-c, fading from top to bottom).
-  - CURRENT HOUR: when the date shown is today, the hour you are in glows (colour + text from jikan-rules.txt, section 4) and pops slightly.
+  - Backend: action=kami&y&m&d&n=7&email=…  (Kami.gs; any registered user). Sheet id + layout live in Config.gs (KAMI_SHEET_ID / KAMI_LAYOUT).
+  - Advice text: "Title:\n'🔵 LABEL'\nlonger text". 🔵 = positive (do it), ⬛ = negative (don't). The markers are NOT shown on the buttons;
+    positive = lime glowing button + 💇‍♀️💇‍♂️, negative = standard navy button. The pop-up shows the full cell text.
+  - The 7 day buttons are loaded as soon as the date selection page opens (Today … T+6).
+  - Google sign-in redirect address = this page's address → add  https://spgo5.github.io/Go5.DSSKami/index.html  to
+    "Authorized redirect URIs" in Google Cloud Console.
+  - Visit counter uses Stats sheet key "visits_kami" (add the row to enable).
   ════════════════════════════════════════════════════════════
 -->
 <!DOCTYPE html>
@@ -45,139 +37,42 @@
   <meta name="darkreader-lock">
   <meta name="theme-color" content="#00004a">
   <link rel="manifest" href="manifest.json">
-  <title>DSS Jikan 時間</title>
-  <meta name="apple-mobile-web-app-title" content="Jikan 時間">
+  <title>Kami 髪</title>
+  <meta name="apple-mobile-web-app-title" content="Kami 髪">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="application-name" content="Jikan 時間">
+  <meta name="application-name" content="Kami 髪">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300&family=Klee+One&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Corinthia&family=Iansui&display=swap" rel="stylesheet">
-  <meta property="og:title" content="DSS Jikan 時間 · DS (iii) Ajisai">
-  <meta property="og:image" content="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png">
-  <link rel="icon" type="image/png" href="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png">
-  <link rel="apple-touch-icon" href="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png">
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Corinthia&display=swap" rel="stylesheet">
+  <meta property="og:title" content="Kami 髪 · DS (iii) Ajisai">
+  <meta property="og:image" content="https://i.postimg.cc/Jn0gckSD/Boddhisattva-cutting-hai.png">
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/Jn0gckSD/Boddhisattva-cutting-hai.png">
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/Jn0gckSD/Boddhisattva-cutting-hai.png">
   <link rel="stylesheet" href="https://spgo5.github.io/Go5.SHARED/spgo-core.css">
 <style>
-/* ── Jikan-specific CSS only (everything else is shared) ── */
+/* ── Kami-specific CSS only (everything else is shared) ── */
 #logout-popup button.btn-blue { border-color: rgba(0,191,255,0.4); color: rgba(0,191,255,0.85); }
-#screen-hour-login { background: linear-gradient(180deg, #000073 0%, #00004a 100%); justify-content: center; padding: 40px 24px; text-align: center; }
-.sp-header[data-home] .sp-header-logo { cursor: pointer; }   /* logo on the inner screens: back to the previous page */
-.hr-go { width: 66%; max-width: 277px; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 8px; }
-.hr-pop-sub { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 0.06em; color: var(--navy); margin-bottom: 10px; }
-.hr-pop-sub { color: rgba(0,229,255,0.6); }
 
-/* (below: copied from Kosame, with the prefix ks- changed to hr-) */
-.hr-result-wrap {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 420px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 8px 0 24px;
-}
-.hr-res-date {
-  font-family: 'Cinzel', serif;
-  font-size: 18px;
-  letter-spacing: 0.08em;
-  color: #f5f0e8;
-  text-shadow: 0 0 8px rgba(255,245,80,0.6);
-  margin-bottom: 8px;
-}
-.hr-res-lunar {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 22px;
-  font-weight: 400;
-  color: #c8a96e;
-  margin-bottom: 18px;
-}
-/* Result box look comes from shared .result-box (spgo-core.css); only layout here */
-.hr-res-panel { width: 100%; text-align: left; }
-/* ── Date info block (shown on the result screen and the DG screen) ── */
-.hr-info { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.hr-datebar { width: 100%; display: flex; align-items: center; gap: 10px; }
-.hr-datebox { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 14px; background: var(--dim2); border: 1px solid var(--border-dim); }
-.hr-datebox .hr-res-date  { margin: 0; font-size: 20px; }
-.hr-datebox .hr-res-lunar { margin: 0; font-size: 20px; }
-.hr-arrow { flex: none; width: 46px; height: 58px; border-radius: 12px; color: var(--sky); display: flex; align-items: center; justify-content: center; }
-.hr-arrow svg { width: 26px; height: 26px; }
-.hr-arrow svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.hr-arrow:disabled { opacity: 0.35; cursor: default; }
-.hr-pillars { display: flex; gap: 8px; width: 100%; }
-.hr-pillar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 2px 10px; border-radius: 12px; background: var(--dim2); border: 1px solid var(--border-dim); }
-.hr-cap { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
-.hr-han { font-size: 28px; color: #f5f0e8; text-shadow: 0 0 6px rgba(255,255,255,0.35); }
-.hr-12do { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.hr-12do .hr-han { font-size: 36px; font-family: var(--font-han-2); }
+#screen-kami-login { background: linear-gradient(180deg, #000073 0%, #00004a 100%); justify-content: center; padding: 40px 24px; text-align: center; }
+#screen-kami-main { padding-top: 24px; }
+#kami-splash-bg { }   /* animated by SPGo.splash */
 
-/* ── Hours (Tier 1) ── */
-.hr-hours-grid { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.hr-hour { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 10px 2px 10px; border-radius: 12px; font: inherit; }   /* look = the shared pressable-button rule (sp-btn) */
-.hr-hour:disabled { opacity: 0.5; }
-/* Two-tone button (OVERRIDE of the shared pressable-button rule: only the colours; set by jikan-rules.txt through --hr-top-c / --hr-bot-c) */
-/* top colour fades smoothly into the bottom colour (character area stays solid, fade sits between the character and the time) */
-.hr-hour.hr-two { background: linear-gradient(to bottom, var(--hr-top-c, #1b2a8f) 0, var(--hr-top-c, #1b2a8f) 38px, var(--hr-bot-c, #0b1466) 56px, var(--hr-bot-c, #0b1466) 100%); }
-.hr-hour { position: relative; }
-.hr-hour .hr-hour-han { color: var(--hr-top-fg, #f5f0e8); }
-.hr-hour .hr-hour-time { color: var(--hr-bot-fg, var(--color-gloss-hv)); margin-top: 8px; }
-.hr-hour .hr-hour-extra { color: var(--hr-bot-fg, var(--color-gloss-en)); }
-.hr-hour .hr-emo { color: #fff; opacity: 1; filter: none; font-size: 13px; line-height: 1.2; }   /* sunrise / noon / sunset... emojis are never dimmed */
-.hr-hour .hr-emo-txt { color: inherit; }
-.hr-cell { position: relative; min-width: 0; }
-.hr-cell.hr-pad { margin-bottom: 20px; }
-.hr-cell > .hr-hour { width: 100%; }
-.hr-hours-grid { align-items: start; }
-.hr-now-label { position: absolute; left: -4px; right: -4px; top: calc(100% + 4px); white-space: nowrap; --note-color: var(--hr-now, #ccff00); }   /* font / size come from the shared .sp-note; only the colour is set */
-.hr-grid-note { margin: 0 0 12px; }
-.hr-hour.hr-now { z-index: 3; transform: scale(1.07); box-shadow: 0 0 14px 5px rgba(var(--hr-now-rgb, 204,255,0), 0.9), 0 0 32px 10px rgba(var(--hr-now-rgb, 204,255,0), 0.45), inset 0 1px 0 rgba(255,255,255,0.25); animation: hrNow 2.2s ease-in-out infinite; }
-@keyframes hrNow { 0%, 100% { box-shadow: 0 0 12px 4px rgba(var(--hr-now-rgb, 204,255,0), 0.8), 0 0 26px 8px rgba(var(--hr-now-rgb, 204,255,0), 0.35), inset 0 1px 0 rgba(255,255,255,0.25); } 50% { box-shadow: 0 0 20px 7px rgba(var(--hr-now-rgb, 204,255,0), 1), 0 0 42px 14px rgba(var(--hr-now-rgb, 204,255,0), 0.55), inset 0 1px 0 rgba(255,255,255,0.25); } }
-.hr-hour .hr-hour-han { font-family: var(--font-han); font-size: 28px; line-height: 1.1; color: #f5f0e8; }
-.hr-hour { min-height: 92px; }
-.hr-hour .hr-hour-time, .hr-hour .hr-hour-extra { font-family: 'Crimson Pro', serif; font-size: 12px; line-height: 1.25; text-align: center; color: var(--color-gloss-hv); }
-.hr-hour .hr-hour-extra { font-size: 11px; color: var(--color-gloss-en); }
-.hr-hour-head { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 12px; border-radius: 12px; background: var(--dim2); border: 1px solid var(--border-dim); }
-.hr-hour-head .hr-hour-range { font-family: 'Crimson Pro', serif; font-size: 15px; color: #f5f0e8; margin-top: 2px; }
-.hr-hours-box { padding: 12px 6px; }
-.hr-hour-warn { width: 100%; text-align: center; font-family: 'Crimson Pro', serif; font-size: 16px; line-height: 1.4; }
-.hr-qmdj-toggle { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; border-radius: 12px; font-family: 'Crimson Pro', serif; font-size: 17px; }   /* look = the shared pressable-button rule (sp-btn) */
-.hr-qmdj-toggle .hr-chev { display: inline-block; transition: transform 0.25s ease; color: var(--sky); }
-.hr-qmdj-toggle.open .hr-chev { transform: rotate(180deg); }
-.hr-qmdj-box { display: none; width: 100%; }
-.hr-qmdj-box.open { display: block; }
-.hr-qmdj-box .star-col { color: #f5f0e8; font-size: 18px; }
-.hr-qmdj-box .star-line.sep { color: rgba(255,255,255,0.35); }
-.hr-qmdj-100f { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.18); padding-left: 12px; padding-right: 12px; font-family: 'Crimson Pro', serif; font-size: 18px; line-height: 1.5; color: #f5f0e8; overflow-wrap: anywhere; }
-.hr-qmdj-100f .hr-cap { margin-bottom: 4px; }
+/* 7 day buttons (kami date buttons) */
+.km-list { width: 100%; max-width: 420px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 4px 0 26px; padding: 0 4px; box-sizing: border-box; }
+/* each button is only as big as its content: the same space all round (top = bottom = left = right) */
+.km-day { flex: 0 1 auto; width: auto; max-width: calc(50% - 6px); min-width: 0; padding: 14px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; font: inherit; }
+.km-day .km-tag   { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700; letter-spacing: 0.08em; }   /* biggest text of the button */
+.km-day .km-date  { font-family: 'Crimson Pro', serif; font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
+.km-day .km-title, .km-day .km-label { font-family: 'Crimson Pro', serif; font-size: 15px; font-weight: 400; font-style: normal; line-height: 1.3; text-transform: none; }
+.km-day .km-cut   { font-size: 22px; margin-top: 2px; letter-spacing: 2px; }
+.km-day.is-today  { border-width: 2.5px; border-color: var(--sky); }
+.km-day.is-wait   { opacity: 0.55; }
+/* OVERRIDE of the shared pressable-button rule (Kami only): positive days are lime and glow / pop by themselves */
+.km-day.is-pos { --btn-bg: linear-gradient(145deg, #e4ff3a, #c6f000); --btn-fg: var(--btn-positive-fg); --btn-glow: var(--btn-positive-glow); border-color: #e9ff70; }
+.km-day.is-pos .km-date { color: rgba(0,0,115,0.55); }
 
-/* ── Quick date buttons (T-1 / Today / T+1 / T+2) ── */
-.hr-quick-row { display: flex; gap: 8px; width: 100%; max-width: 420px; margin-bottom: 6px; }
-.hr-quick { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.hr-quick button {   /* OVERRIDE of the shared pressable-button rule (colours) */
-  width: 100%;
-  padding: 11px 2px;
-  border-radius: 10px;
-  font-family: 'Cinzel', serif;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-  background: #ffffff !important;
-  color: #000073 !important;
-  border: 1.5px solid #ffffff;
-}
-.hr-quick.hr-today button {
-  background: var(--color-today) !important;
-  border-color: var(--sky);
-  color: #ffffff !important;
-  font-weight: 700;
-  box-shadow: 0 0 10px var(--color-hub-glow);
-}
-.hr-quick-date { font-family: 'Crimson Pro', serif; font-size: 12px; color: rgba(255,255,255,0.4); }
-
-
+.km-lookup { width: 66%; max-width: 277px; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 8px; }
+.km-pop-sub { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 0.06em; color: var(--navy); margin-bottom: 10px; }
 </style>
 </head>
 <body>
@@ -223,115 +118,68 @@
 </div>
 
 
-
 <!-- LOGIN -->
-<div id="screen-hour-login" class="screen active" data-screen-name="Login">
-  <div class="sp-header" data-header="app-header.txt" data-name="DSS Jikan 時間" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
+<div id="screen-kami-login" class="screen active" data-screen-name="Login">
+  <div class="sp-header" data-header="app-header.txt" data-name="DSS Kami 髪" data-logo="https://i.postimg.cc/Jn0gckSD/Boddhisattva-cutting-hai.png" data-sub="DS (iii) Ajisai"></div>
   <div class="card" onclick="startGoogleLogin()" style="max-width:320px;width:100%;justify-content:center;gap:12px;cursor:pointer;">
     <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
     <span style="font-family:'Cinzel',serif;font-size:14px;color:white;">Sign in with Google</span>
   </div>
-  <div id="login-error-hour" style="color:#ff8a80;font-size:13px;margin-top:16px;display:none;max-width:320px;text-align:center;"></div>
-  <div class="sp-footer" data-stat="visits_jikan"></div>
+  <div id="login-error-kami" style="color:#ff8a80;font-size:13px;margin-top:16px;display:none;max-width:320px;text-align:center;"></div>
+  <div class="sp-footer" data-stat="visits_kami"></div>
 </div>
 
 <!-- VERIFYING -->
-<div id="screen-hour-verify" class="screen" style="justify-content:center;gap:20px;" data-screen-name="Verifying">
-  <img src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" class="sp-loading-img" style="width:80px;height:auto;object-fit:contain;">
+<div id="screen-kami-verify" class="screen" style="justify-content:center;gap:20px;" data-screen-name="Verifying">
+  <img src="https://i.postimg.cc/Jn0gckSD/Boddhisattva-cutting-hai.png" class="sp-loading-img" style="width:80px;height:auto;object-fit:contain;">
   <div class="sp-loading">Loading…</div>
 </div>
 
 <!-- SPLASH -->
-<div id="screen-hour-splash" class="screen" style="padding:0; position:relative; overflow:hidden;" data-screen-name="Jikan">
-  <div id="hour-splash-bg" class="sp-splash-bg" style="position:absolute; inset:0; z-index:0;"></div>
+<div id="screen-kami-splash" class="screen" style="padding:0; position:relative; overflow:hidden;" data-screen-name="Kami">
+  <div id="kami-splash-bg" class="sp-splash-bg" style="position:absolute; inset:0; z-index:0;"></div>
   <div style="position:absolute; inset:0; background: rgba(0,0,50,0.45); z-index:1;"></div>
-  <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100dvh; padding: 40px 20px; text-align:center;" onclick="hourEnter()">
+  <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100dvh; padding: 40px 20px; text-align:center;" onclick="kamiEnter()">
     <div class="brand brand--lg" style="margin-bottom:30px;">
-      <div class="brand-title">DSS Jikan 時間</div>
-      <img class="brand-logo" src="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" alt="Jikan">
+      <div class="brand-title">DSS Kami 髪</div>
+      <img class="brand-logo" src="https://i.postimg.cc/Jn0gckSD/Boddhisattva-cutting-hai.png" alt="Kami">
       <div class="brand-sub">DS (iii) Ajisai</div>
     </div>
     <div style="font-family:'IM Fell English',serif; font-size:18px; font-style:italic; color:rgba(255,245,220,0.8);">Tap anywhere to enter</div>
   </div>
 </div>
 
-<!-- DATE SELECTION (only when opened on its own, or from Kosame without a date) -->
-<div id="screen-hour-main" class="screen sp-has-bg" data-screen-name="Jikan">
+<!-- DATE SELECTION (main screen): the next 7 days are looked up as soon as it opens -->
+<div id="screen-kami-main" class="screen sp-has-bg" data-screen-name="Kami">
   <div class="sp-page-bg"></div>
   <div class="sp-page-bg-dim"></div>
-  <div class="inner-header" id="hr-back-row" style="max-width:420px; width:100%; display:none;">
-    <button class="back-btn" type="button" onclick="hrBackToKosame()">‹<span class="back-btn-label">Kosame DSS</span></button>
+  <div class="inner-header" id="km-back-row" style="max-width:420px; width:100%; display:none;">
+    <button class="back-btn" type="button" onclick="kmBackToKosame()">‹<span class="back-btn-label">Kosame DSS</span></button>
   </div>
-  <div class="sp-header" data-header="app-header.txt" data-name="DSS Jikan 時間" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
-  <div class="hr-quick-row">
-    <div class="hr-quick"><button class="sp-btn" type="button" onclick="hrQuick(-1)">T-1</button><div class="hr-quick-date" id="hr-qd-m1"></div></div>
-    <div class="hr-quick hr-today"><button class="sp-btn" type="button" onclick="hrQuick(0)">Today</button><div class="hr-quick-date" id="hr-qd-0"></div></div>
-    <div class="hr-quick"><button class="sp-btn" type="button" onclick="hrQuick(1)">T+1</button><div class="hr-quick-date" id="hr-qd-1"></div></div>
-    <div class="hr-quick"><button class="sp-btn" type="button" onclick="hrQuick(2)">T+2</button><div class="hr-quick-date" id="hr-qd-2"></div></div>
-  </div>
-  <div class="section-divider section-divider--major"></div>
-  <div id="hr-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
-  <button class="sp-btn hr-go" id="hr-go" type="button" onclick="hrGo()">Show Hours</button>
-  <div class="sp-footer" data-stat="visits_jikan"></div>
+  <div class="sp-header" data-header="app-header.txt" data-name="DSS Kami 髪" data-logo="https://i.postimg.cc/Jn0gckSD/Boddhisattva-cutting-hai.png" data-sub="DS (iii) Ajisai"></div>
+  <div class="km-list" id="km-list"></div>
+  <div id="km-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
+  <button class="sp-btn km-lookup" id="km-lookup" type="button">Look Up</button>
+  <div class="sp-footer" data-stat="visits_kami"></div>
 </div>
 
-<!-- HOURS: pick one of the 12 hours -->
-<div id="screen-hour-hours" class="screen sp-has-bg" data-screen-name="Hours">
-  <div class="sp-page-bg"></div>
-  <div class="sp-page-bg-dim"></div>
-  <div class="inner-header"><button class="back-btn" type="button" onclick="hrBackFromHours()">‹<span class="back-btn-label" id="hr-hours-back-label"></span></button></div>
-  <div class="sp-header" data-home data-header="app-header.txt" data-name="DSS Jikan 時間" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
-  <div class="hr-result-wrap">
-    <div class="hr-info" id="hr-hours-info"></div>
-    <div class="section-divider section-divider--major"></div>
-    <p class="sp-note hr-grid-note">Select an hour below to view its detailed analysis.</p>
-    <div class="hr-hours-grid" id="hr-hours-grid"></div>
-  </div>
-  <div class="sp-footer" data-stat="visits_jikan"></div>
-</div>
-
-<!-- ONE HOUR -->
-<div id="screen-hour-hour" class="screen sp-has-bg" data-screen-name="Jikan result">
-  <div class="sp-page-bg"></div>
-  <div class="sp-page-bg-dim"></div>
-  <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hour-hours')">‹<span class="back-btn-label">Hours</span></button></div>
-  <div class="sp-header" data-home data-header="app-header.txt" data-name="DSS Jikan 時間" data-logo="https://i.postimg.cc/Sx8v5zcW/Ajisai-Portal-2.png" data-sub="DS (iii) Ajisai"></div>
-  <div class="hr-result-wrap">
-    <div class="hr-info" id="hr-hour-info"></div>
-    <div class="section-divider section-divider--major"></div>
-    <div class="hr-hour-head" id="hr-hour-head"></div>
-    <div class="hr-hour-warn warning-text" id="hr-hour-warn"></div>
-    <div class="hr-res-panel result-box hr-hours-box">
-      <div class="star-cols" id="hr-hour-cols"></div>
-    </div>
-    <button class="sp-btn hr-qmdj-toggle" id="hr-qmdj-toggle" type="button" onclick="hrQmdjToggle()">
-      <span>Expand to view ☯️ QMDJ of the hour</span><span class="hr-chev">▼</span>
-    </button>
-    <div class="hr-res-panel result-box hr-hours-box hr-qmdj-box" id="hr-qmdj-box">
-      <div class="star-cols" id="hr-qmdj-cols"></div>
-      <div class="hr-qmdj-100f" id="hr-qmdj-100f"></div>
-    </div>
-  </div>
-  <div class="sp-footer" data-stat="visits_jikan"></div>
-</div>
-
-<!-- Message pop-up (X top right; the dark area also closes it) -->
-<div id="hr-pop" class="sp-pop">
+<!-- Full advice pop-up (X top right) -->
+<div id="km-pop" class="sp-pop">
   <div class="sp-pop-card light-box sp-oracle-card">
     <button class="sp-pop-x" type="button" aria-label="Close">✕</button>
-    <div class="sp-pop-title" id="hr-pop-title"></div>
-    <div class="hr-pop-sub" id="hr-pop-sub"></div>
-    <div class="sp-pop-text" id="hr-pop-text"></div>
+    <div class="sp-pop-title" id="km-pop-title"></div>
+    <div class="km-pop-sub" id="km-pop-sub"></div>
+    <div class="sp-pop-text" id="km-pop-text"></div>
   </div>
 </div>
 
-<div id="hr-busy" class="sp-busy"><div class="sp-busy-text" id="hr-busy-text">Loading</div></div>
+<div id="km-busy" class="sp-busy"><div class="sp-busy-text" id="km-busy-text">Searching</div></div>
 
 <script src="https://spgo5.github.io/Go5.SHARED/spgo-core.js"></script>
 <script src="https://spgo5.github.io/Go5.SHARED/spgo-extras.js"></script>
 <script>
 // ================================================================
-// DSS Jikan 時間 — the 12 hours of a day (spun off from Kosame DSS)
+// Kami 髪 — haircut advice (sibling of GYO and Kosame DSS)
 // ================================================================
 function renderScreen(screenId) {
   document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
@@ -344,8 +192,8 @@ function goTo(screenId, _fromPopState) {
     try { history.pushState({ spgoScreen: screenId }, '', location.pathname + location.search + location.hash); } catch(e) {}
   }
 }
-window.addEventListener('popstate', function(e) { goTo((e.state && e.state.spgoScreen) || 'screen-hour-main', true); });
-try { history.replaceState({ spgoScreen: 'screen-hour-main' }, '', location.pathname + location.search + location.hash); } catch(e) {}
+window.addEventListener('popstate', function(e) { goTo((e.state && e.state.spgoScreen) || 'screen-kami-main', true); });
+try { history.replaceState({ spgoScreen: 'screen-kami-main' }, '', location.pathname + location.search + location.hash); } catch(e) {}
 
 // ── JSONP helper ──
 function gasJsonp(params, onSuccess, onError, timeoutMs) {
@@ -361,26 +209,26 @@ function gasJsonp(params, onSuccess, onError, timeoutMs) {
 
 // ── Login ──
 function showLoginError(msg) {
-  const el = document.getElementById('login-error-hour');
+  const el = document.getElementById('login-error-kami');
   if (el) { el.textContent = msg; el.style.display = 'block'; }
-  goTo('screen-hour-login');
+  goTo('screen-kami-login');
 }
-function showVerifying() { goTo('screen-hour-verify'); }
+function showVerifying() { goTo('screen-kami-verify'); }
 
 // The Google OAuth redirect address is THIS page's address.
 // It must be listed under "Authorized redirect URIs" in Google Cloud Console.
-function hourRedirectUri() {
+function kamiRedirectUri() {
   let p = window.location.pathname;
   if (p.charAt(p.length - 1) === '/') p += 'index.html';
   return window.location.origin + p;
 }
 
 function startGoogleLogin() {
-  const el = document.getElementById('login-error-hour');
+  const el = document.getElementById('login-error-kami');
   if (el) el.style.display = 'none';
   const params = new URLSearchParams({
     client_id: GOOGLE_CLIENT_ID,
-    redirect_uri: hourRedirectUri(),
+    redirect_uri: kamiRedirectUri(),
     response_type: 'token',
     scope: 'email profile',
     prompt: 'select_account'
@@ -461,14 +309,14 @@ function checkOAuthReturn() {
       }
     }
   } catch(e) {}
-  goTo('screen-hour-login');
+  goTo('screen-kami-login');
 }
 
-
-// ── Home state: opened from Kosame with a date -> straight to the 12 hours (no splash); otherwise splash -> date selection ──
-function setHomeState() {
-  if (hrFromKosame() && hrParamDate()) hrEnterDirect(); else if (hrFromKosame()) hourEnter(); else goTo('screen-hour-splash');
-}
+// ── Home state: splash first ──
+// Opened from Kosame (Kosame's "Kami Haircut Advice" button): skip the splash, show a back button that returns to Kosame
+function kmFromKosame() { try { return new URLSearchParams(location.search).get('from') === 'kosame'; } catch (e) { return false; } }
+function kmBackToKosame() { location.href = '../Go5.DSSKosame/index.html?resume=1'; }
+function setHomeState() { if (kmFromKosame()) kamiEnter(); else goTo('screen-kami-splash'); }
 
 // ── Logout ──
 function toggleLogoutPopup() {
@@ -484,7 +332,7 @@ function doLogout() {
   currentFsSubscriber = false; currentHasPortal = false;
   currentHasBara = false; currentTier = 0; isGuest = false;
   updateProfileCorner();
-  goTo('screen-hour-login');
+  goTo('screen-kami-login');
 }
 
 // Hooks that the shared core may call
@@ -498,519 +346,134 @@ function initGoogleAuth() {}
 function getTimeGreeting() { const h = new Date().getHours(); return h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night'; }
 
 // ── Full screen toggle (browser only; the installed app is already full screen) ──
-const HR_ICON_FS_ON  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
-const HR_ICON_FS_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
-function hrIsApp() { if (document.fullscreenElement || document.webkitFullscreenElement) return false; return !!((window.matchMedia && window.matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches) || navigator.standalone); }
-function hrFsOK() { const d = document; return !hrIsApp() && !!(d.fullscreenEnabled || d.webkitFullscreenEnabled); }
-function hrFsOn() { const d = document; return !!(d.fullscreenElement || d.webkitFullscreenElement); }
-function hrFsToggle() {
+const KM_ICON_FS_ON  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
+const KM_ICON_FS_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+function kmIsApp() { if (document.fullscreenElement || document.webkitFullscreenElement) return false; return !!((window.matchMedia && window.matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches) || navigator.standalone); }
+function kmFsOK() { const d = document; return !kmIsApp() && !!(d.fullscreenEnabled || d.webkitFullscreenEnabled); }
+function kmFsOn() { const d = document; return !!(d.fullscreenElement || d.webkitFullscreenElement); }
+function kmFsToggle() {
   const d = document, e = d.documentElement;
-  try { const p = hrFsOn() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.catch) p.catch(function () {}); } catch (x) {}
+  try { const p = kmFsOn() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.catch) p.catch(function () {}); } catch (x) {}
 }
-function hrFsIcon() {}
+function kmFsIcon() {}
 
+// ================================================================
+// KAMI DATE BUTTONS
+// ================================================================
+const KM_DAYS = 7;                                   // Today … T+6
+const KM_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const KM_CUT = '💇‍♀️💇‍♂️';
+let kmBusy = false, kmPicker = null, kmLoadedKey = '', kmWeek = [];
 
-const HR_MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-let hrBusy = false, hrPicker = null, hrCurrent = null, hrDirect = false;
-let hrStarsCache = {}, hrHourCache = {}, hrHoursList = [];
+// "FEELING HAPPY" -> "Feeling happy" (regular text, not all caps)
+function kmSentence(t) { t = String(t).toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); }
+function kmPad2(n) { return (n < 10 ? '0' : '') + n; }
+function kmOffsetDate(off) { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + off); }
+function kmDateText(d) { return kmPad2(d.m) + '/' + kmPad2(d.d) + '/' + d.y; }
+function kmSavedEmail() { try { return (JSON.parse(localStorage.getItem('go_saved_user')) || {}).email || ''; } catch (e) { return ''; } }
+function kmBusyShow(t) { document.getElementById('km-busy-text').textContent = t || 'Loading'; document.getElementById('km-busy').classList.add('show'); }
+function kmBusyHide() { document.getElementById('km-busy').classList.remove('show'); }
 
-function hrPad2(n) { return (n < 10 ? '0' : '') + n; }
-function hrOffsetDate(off) { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + off); }
-function hrKey(d) { return d.y + '-' + d.m + '-' + d.d; }
-function hrSavedEmail() { try { return (JSON.parse(localStorage.getItem('go_saved_user')) || {}).email || ''; } catch (e) { return ''; } }
-function hrBusyShow(t) { document.getElementById('hr-busy-text').textContent = t || 'Loading'; document.getElementById('hr-busy').classList.add('show'); }
-function hrBusyHide() { document.getElementById('hr-busy').classList.remove('show'); }
-function hrSetBusy(b) { hrBusy = b; document.querySelectorAll('.hr-arrow').forEach(function (a) { a.disabled = b; }); if (b) hrBusyShow('Loading'); else hrBusyHide(); }
-
-// Pop-up (message): X top right, the dark area also closes it
-function hrShowPop(title, sub, text) {
-  document.getElementById('hr-pop-title').textContent = title;
-  document.getElementById('hr-pop-sub').textContent = sub || '';
-  document.getElementById('hr-pop-sub').style.display = sub ? 'block' : 'none';
-  document.getElementById('hr-pop-text').textContent = text;
-  document.getElementById('hr-pop').style.display = 'flex';
+// Pop-up: full advice of a day (or a message)
+function kmShowPop(title, sub, text) {
+  document.getElementById('km-pop-title').textContent = title;
+  document.getElementById('km-pop-sub').textContent = sub || '';
+  document.getElementById('km-pop-sub').style.display = sub ? 'block' : 'none';
+  document.getElementById('km-pop-text').textContent = text;
+  document.getElementById('km-pop').style.display = 'flex';
 }
-var hrPopOnClose = null;
-function hrClosePop() { document.getElementById('hr-pop').style.display = 'none'; if (hrPopOnClose) { const f = hrPopOnClose; hrPopOnClose = null; f(); } }
-
-// ── Opened from Kosame ──
-function hrQuery() { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } }
-function hrFromKosame() { return hrQuery().get('from') === 'kosame'; }
-function hrParamDate() {
-  const q = hrQuery(), y = parseInt(q.get('y'), 10), m = parseInt(q.get('m'), 10), d = parseInt(q.get('d'), 10);
-  if (!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) return null;
-  return { y: y, m: m, d: d };
-}
-function hrBackToKosame() {
-  const c = hrCurrent || hrParamDate();
-  location.href = '../Go5.DSSKosame/index.html?resume=1' + (c ? '&y=' + c.y + '&m=' + c.m + '&d=' + c.d : '');
-}
-function hrBackFromHours() { if (hrDirect) hrBackToKosame(); else goTo('screen-hour-main'); }
-
-// ── Tier 1 only ──
-function hrTierOK() {
-  if (currentTier === 1) return true;
-  hrPopOnClose = function () { if (hrFromKosame()) hrBackToKosame(); };
-  hrShowPop('DST subscription\'s required.', '', 'Hours are for current DST users only.');
-  return false;
+function kmClosePop() { document.getElementById('km-pop').style.display = 'none'; }
+function kmShowDay(day) {
+  const dt = KM_MONTHS[day.m - 1] + ' ' + day.d + ', ' + day.y;
+  if (day.error) { kmShowPop(dt, '', day.error === 'no_year' ? 'The data for ' + day.y + ' is not available yet. Please check back later.' : 'No advice was found for this date.'); return; }
+  kmShowPop(dt, day.positive ? '💇‍♀️💇‍♂️ Good day for a haircut' : '', day.text);
 }
 
-// ── Entering ──
-function hourEnter() {
-  hrFsEnter();
-  if (!hrTierOK()) { goTo('screen-hour-main'); return; }
-  goTo('screen-hour-main');
-  document.getElementById('hr-back-row').style.display = hrFromKosame() ? 'flex' : 'none';
-  hrUpdateQuickLabels();
-}
-function hrEnterDirect() {
-  hrFsEnter();
-  if (!hrTierOK()) { goTo('screen-hour-main'); return; }
-  hrDirect = true;
-  const d = hrParamDate();
-  history.replaceState({ spgoScreen: 'screen-hour-hours' }, '', location.pathname + location.search + location.hash);
-  hrOpenHours(d.y, d.m, d.d);
-}
-function hrFsEnter() { if (hrFsOK() && !hrFsOn()) hrFsToggle(); }
-
-// ── Date selection (own page) ──
-function hrUpdateQuickLabels() {
-  [[-1, 'm1'], [0, '0'], [1, '1'], [2, '2']].forEach(function (p) {
-    const d = hrOffsetDate(p[0]), el = document.getElementById('hr-qd-' + p[1]);
-    if (el) el.textContent = hrPad2(d.getMonth() + 1) + '/' + hrPad2(d.getDate()) + '/' + d.getFullYear();
-  });
-}
-function hrQuick(off) { const d = hrOffsetDate(off); hrPicker.set(d.getFullYear(), d.getMonth() + 1, d.getDate()); hrGo(); }
-function hrGo() { const v = hrPicker.get(); hrDirect = false; hrOpenHours(v.y, v.m, v.d); }
-
-// ── The date block on top (backend action=stars) ──
-function hrLoadStars(y, m, d, done) {
-  const k = y + '-' + m + '-' + d;
-  if (hrStarsCache[k]) { done(hrStarsCache[k]); return; }
-  gasJsonp('action=stars&y=' + y + '&m=' + m + '&d=' + d, function (data) {
-    if (data && !data.error) { data.y = data.y || y; data.m = data.m || m; data.d = data.d || d; hrStarsCache[k] = data; done(data); } else done(data || { error: 'empty' });
-  }, function (err) { done({ error: err }); }, 20000);
-}
-function hrInfoData() { return (hrCurrent && hrStarsCache[hrKey(hrCurrent)]) || hrCurrent; }
-function hrStep(delta) {
-  if (hrBusy || !hrCurrent) return;
-  const t = new Date(hrCurrent.y, hrCurrent.m - 1, hrCurrent.d + delta);
-  hrOpenHours(t.getFullYear(), t.getMonth() + 1, t.getDate());
-}
-
-// ── The 12 hours ──
-const HR_HOURS_BUILTIN = [
-  ['子', '23:00 (-1) - 01:00', '🌌 midnight'], ['丑', '01:00 - 03:00', ''], ['寅', '03:00 - 05:00', ''], ['卯', '05:00 - 07:00', '🌅 sunrise'],
-  ['辰', '07:00 - 09:00', ''], ['巳', '09:00 - 11:00', ''], ['午', '11:00 - 13:00', '☀️ noon'], ['未', '13:00 - 15:00', ''],
-  ['申', '15:00 - 17:00', ''], ['酉', '17:00 - 19:00', '🌄 sunset'], ['戌', '19:00 - 21:00', ''], ['亥', '21:00 - 23:00', '']
-];
-hrHoursList = HR_HOURS_BUILTIN.slice();
-function hrLoadHours() {
-  return fetch('/Go5.SHARED/hours.txt', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }).then(function (txt) {
-    const list = [];
-    txt.split(/\r?\n/).forEach(function (l) {
-      l = l.trim(); if (!l || l.charAt(0) === '#') return;
-      const p = l.split('|').map(function (x) { return x.trim(); });
-      if (p[0] && p[1]) list.push([p[0], p[1], p[2] || '']);
-    });
-    if (list.length) hrHoursList = list;
-  });
-}
-function hrHourInfo(han) { for (let i = 0; i < hrHoursList.length; i++) if (hrHoursList[i][0] === han) return hrHoursList[i]; return [han, '', '']; }
-
-// ── Colour rules (jikan-rules.txt; the built-in copy below is used if the file is missing) ──
-const HR_RULES_BUILTIN = "# jikan-rules.txt (Go5.DSSJikan) \u2014 how the 12 hour buttons are coloured.\n# When the 12 buttons are loaded the app first reads the result of every hour, then colours each button by the rules below.\n# A button has 3 parts:  TOP (the Chinese character)  \u00b7  BOTTOM (time + extra text)  \u00b7  BORDER.\n# # = note. Keep the  |  between the fields. If this file is missing or has a mistake the page uses its built-in copy of these same rules.\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 1. COLOURS \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# color | name | background | text colour (optional)\n#   background = a hex colour, or  standard  = the normal blue button colour.\n#   text colour = only fill it if the normal light text is hard to read on that background (e.g. dark text on yellow).\ncolor | standard | standard\ncolor | blue     | standard\ncolor | yellow   | #f2c230 | #1a1400\ncolor | green    | #2fb457 | #04200f\ncolor | gray     | #5d6275\ncolor | purple   | #a64dff\ncolor | lime     | #ccff00 | #1a2000\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 2. WORDS TO SEARCH FOR \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# term | name | text         (the same name on several lines = any of them counts;  *  = \"has any content\")\nterm | break | \u7834\nterm | noble | \u8cb4\u767b\nterm | yi    | \u4e59\nterm | ok    | \ud83c\udd97\nterm | any   | *\n#\n# Where the words are searched (the side of the hour result):\n#   left  = the good side   \u00b7   right = the bad side (the OK emoji also appears here when the hour has no bad stars)\n#   f100  = the 100F block  \u00b7   qmdj  = the QMDJ part of the hour\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 3. RULES \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# rule | part | condition | colour\n#   part      = top / bottom / border\n#   condition = side:term   e.g.  left:noble     ( !  in front = NOT,  e.g.  !right:break )\n#               several with  &  = all must be true, e.g.  left:yi & right:ok      always = every time\n#   Rules are read from the top. For each part the FIRST rule that fits is used, so put the special cases first.\n#\n# TOP\nrule | top | left:noble | yellow\nrule | top | left:yi    | green\nrule | top | always     | standard\n# BOTTOM\nrule | bottom | left:yi & right:ok | blue\nrule | bottom | left:yi            | standard\nrule | bottom | right:break        | gray\nrule | bottom | right:ok           | blue\nrule | bottom | always             | standard\n# BORDER\nrule | border | f100:any | purple\nrule | border | always   | standard\n#\n# \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 4. CURRENT HOUR \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# When the date shown is today, the button of the hour you are in glows in this colour (the colour named \"lime\" above)\n# and the text below it is shown. 23:00-01:00 is \u5b50 of the NEXT day, so at 23:xx it lights up on tomorrow's list.\ncurrent | colour | lime\ncurrent | text   | Current hour\n";
-const HR_BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
-let hrRules = null;
-function hrParseRules(txt) {
-  const R = { colors: {}, terms: {}, rules: [], cur: { colour: 'lime', text: 'Current hour' } };
-  String(txt || '').split(/\r?\n/).forEach(function (l) {
-    l = l.trim(); if (!l || l.charAt(0) === '#') return;
-    const p = l.split('|').map(function (x) { return x.trim(); });
-    if (p[0] === 'color' && p[1]) R.colors[p[1]] = { bg: p[2] || 'standard', fg: p[3] || '' };
-    else if (p[0] === 'term' && p[1] && p[2]) (R.terms[p[1]] = R.terms[p[1]] || []).push(p[2]);
-    else if (p[0] === 'rule' && p[1] && p[2] && p[3]) R.rules.push({ part: p[1], cond: p[2], colour: p[3] });
-    else if (p[0] === 'current' && p[1] && p[2]) R.cur[p[1]] = p[2];
-  });
-  return R;
-}
-hrRules = hrParseRules(HR_RULES_BUILTIN);
-function hrLoadRules() {
-  return fetch('jikan-rules.txt', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }).then(function (txt) {
-    if (!txt) return;
-    const R = hrParseRules(txt);
-    if (R.rules.length && Object.keys(R.colors).length) hrRules = R;
-  });
-}
-function hrSideText(data, side) {
-  const j = function (a) { return (a || []).join('\n'); };
-  if (side === 'left') return j(data.good);
-  if (side === 'right') return j(data.bad);
-  if (side === 'f100') return j(data.f100);
-  if (side === 'qmdj') return j(data.qmdjLeft) + '\n' + j(data.qmdjRight);
-  return '';
-}
-function hrCondTrue(cond, data) {
-  if (/^always$/i.test(cond)) return true;
-  return cond.split('&').every(function (c) {
-    c = c.trim(); let neg = false;
-    if (c.charAt(0) === '!') { neg = true; c = c.slice(1).trim(); }
-    const k = c.split(':'), side = (k[0] || '').trim(), term = (k[1] || '').trim();
-    const words = hrRules.terms[term] || [];
-    const txt = hrSideText(data, side);
-    const hit = words.some(function (w) { return w === '*' ? txt.replace(/\s+/g, '') !== '' : txt.indexOf(w) !== -1; });
-    return neg ? !hit : hit;
-  });
-}
-function hrPick(part, data) {
-  for (let i = 0; i < hrRules.rules.length; i++) {
-    const r = hrRules.rules[i];
-    if (r.part === part && hrCondTrue(r.cond, data)) return hrRules.colors[r.colour] || null;
+function kmDayButton(day, i) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'sp-btn km-day' + (i === 0 ? ' is-today' : '');
+  const add = function (cls, txt) { const d = document.createElement('div'); d.className = cls; d.textContent = txt; b.appendChild(d); };
+  add('km-tag', i === 0 ? 'Today' : 'T+' + i);
+  add('km-date', kmDateText(day));
+  if (!day) return b;
+  if (day.error) { add('km-title', day.error === 'no_year' ? 'Not available yet' : 'No advice found'); }
+  else if (day.wait) { add('km-title', '…'); b.classList.add('is-wait'); b.disabled = true; }
+  else {
+    if (day.title) add('km-title', day.title + ':');
+    if (day.label) add('km-label', kmSentence(day.label));
+    if (!day.title && !day.label) add('km-title', 'Tap to read');
+    if (day.positive) { b.classList.add('is-pos', 'sp-btn--invite'); add('km-cut', KM_CUT); }
   }
-  return null;
+  b.onclick = function () { kmShowDay(day); };
+  return b;
 }
-function hrHexRgb(h) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return null;
-  const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-function hrIsColour(c) { return c && c.bg && c.bg !== 'standard' && !!hrHexRgb(c.bg); }
-function hrColourButton(b, data) {
-  ['--hr-top-c', '--hr-bot-c', '--hr-top-fg', '--hr-bot-fg'].forEach(function (k) { b.style.removeProperty(k); });
-  b.classList.remove('hr-two'); b.style.borderColor = ''; b.style.borderWidth = ''; b.style.removeProperty('--btn-glow');
-  if (!data || data.error) return;
-  const top = hrPick('top', data), bot = hrPick('bottom', data), bor = hrPick('border', data);
-  if (hrIsColour(top)) { b.style.setProperty('--hr-top-c', top.bg); if (top.fg) b.style.setProperty('--hr-top-fg', top.fg); }
-  if (hrIsColour(bot)) { b.style.setProperty('--hr-bot-c', bot.bg); if (bot.fg) b.style.setProperty('--hr-bot-fg', bot.fg); }
-  b.classList.toggle('hr-two', hrIsColour(top) || hrIsColour(bot));
-  if (hrIsColour(bor)) { b.style.borderColor = bor.bg; b.style.borderWidth = '2.5px'; const rgb = hrHexRgb(bor.bg); b.style.setProperty('--btn-glow', rgb.join(',')); }
-}
-
-// ── The hour you are in now (only when the date shown is today) ──
-function hrNowTarget() {
-  const n = new Date(), h = n.getHours();
-  let day = new Date(n.getFullYear(), n.getMonth(), n.getDate());
-  if (h >= 23) day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);   // 23:00-01:00 = 子 of the next day
-  return { y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate(), branch: HR_BRANCHES.charAt(Math.floor(((h + 1) % 24) / 2)) };
-}
-function hrMarkNow() {
-  const grid = document.getElementById('hr-hours-grid');
-  if (!grid) return;
-  grid.querySelectorAll('.hr-now-label').forEach(function (e) { e.remove(); });
-  grid.querySelectorAll('.hr-now').forEach(function (e) { e.classList.remove('hr-now'); });
-  grid.querySelectorAll('.hr-pad').forEach(function (e) { e.classList.remove('hr-pad'); });
-  const t = hrNowTarget();
-  if (!hrCurrent || t.y !== hrCurrent.y || t.m !== hrCurrent.m || t.d !== hrCurrent.d) return;
-  const cells = Array.prototype.slice.call(grid.children);
-  const idx = cells.findIndex(function (c) { return c.getAttribute('data-branch') === t.branch; });
-  if (idx < 0) return;
-  const col = hrRules.colors[hrRules.cur.colour] || hrRules.colors.lime || { bg: '#ccff00' };
-  const rgb = hrHexRgb(col.bg) || [204, 255, 0];
-  grid.style.setProperty('--hr-now-rgb', rgb.join(','));
-  grid.style.setProperty('--hr-now', col.bg);
-  const cols = 4, row = Math.floor(idx / cols);
-  cells.forEach(function (c, i) { if (Math.floor(i / cols) === row) c.classList.add('hr-pad'); });
-  cells[idx].querySelector('.hr-hour').classList.add('hr-now');
-  const lab = document.createElement('div'); lab.className = 'sp-note hr-now-label'; lab.textContent = hrRules.cur.text || 'Current hour';
-  cells[idx].appendChild(lab);
-}
-setInterval(function () { if (hrCurrent && document.querySelector('.screen.active') && document.querySelector('.screen.active').id === 'screen-hour-hours') hrMarkNow(); }, 30000);
-
-// One hour of the backend (cached); cb(data) gets the reply or {error}
-function hrFetchHour(cur, branch, cb) {
-  const key = hrKey(cur) + '|' + branch;
-  if (hrHourCache[key]) { cb(hrHourCache[key]); return; }
-  gasJsonp('action=hour&y=' + cur.y + '&m=' + cur.m + '&d=' + cur.d + '&h=' + encodeURIComponent(branch) + '&email=' + encodeURIComponent(hrSavedEmail()), function (data) {
-    if (data && !data.error) hrHourCache[key] = data;
-    cb(data || { error: 'empty' });
-  }, function (err) { cb({ error: String(err) }); }, 25000);
-}
-
-// Emoji of the extra text (🌅 sunrise...) is shown in its own span so it is never dimmed
-function hrExtraEl(text) {
-  const t = document.createElement('div'); t.className = 'hr-hour-extra';
-  const m = /^(\p{Extended_Pictographic}️?)\s*(.*)$/u.exec(text);
-  if (m) {
-    const e = document.createElement('span'); e.className = 'hr-emo'; e.textContent = m[1]; t.appendChild(e);
-    if (m[2]) { t.appendChild(document.createTextNode(' ')); const x = document.createElement('span'); x.className = 'hr-emo-txt'; x.textContent = m[2]; t.appendChild(x); }
-  } else t.textContent = text;
-  return t;
-}
-
-// Checks the date with the backend first (so an unknown date gives a message, not an empty list), then reads all 12 hours,
-// colours the buttons by jikan-rules.txt and shows them.
-var hrReady = null;      // the hour list + the rules file are loaded before the first grid is built
-function hrOpenHours(y, m, d) {
-  if (hrBusy) return;
-  hrSetBusy(true);
-  (hrReady || Promise.resolve()).then(function () { hrOpenHoursGo(y, m, d); });
-}
-function hrOpenHoursGo(y, m, d) {
-  hrLoadStars(y, m, d, function (data) {
-    if (data && data.error === 'no_year') { hrSetBusy(false); hrShowPop('Not available yet', '', 'The data for ' + (data.year || y) + ' is not available yet. Please check back later.'); return; }
-    if (data && data.error === 'no_date') { hrSetBusy(false); hrShowPop('Date not found', '', 'No data was found for this date in ' + y + '.'); return; }
-    if (data && data.error === 'bad_date') { hrSetBusy(false); hrShowPop('Invalid date', '', 'Please choose a valid date.'); return; }
-    const cur = { y: y, m: m, d: d };
-    hrBusyShow('Scanning hours');
-    const results = {}; let left = hrHoursList.length, tierFail = false;
-    hrHoursList.forEach(function (x) {
-      hrFetchHour(cur, x[0], function (r) {
-        results[x[0]] = r;
-        if (r && r.error === 'tier') tierFail = true;
-        if (--left > 0) return;
-        hrSetBusy(false);
-        if (tierFail) { hrTierOK(); return; }
-        hrCurrent = cur;      // a failed date block (data.error) only leaves the top part plain; the hours still work
-        document.getElementById('hr-hours-back-label').textContent = hrDirect ? 'Kosame DSS' : 'Date';
-        goTo('screen-hour-hours');
-        hrBuildInfo(document.getElementById('hr-hours-info'), hrInfoData());
-        const grid = document.getElementById('hr-hours-grid');
-        grid.innerHTML = '';
-        hrHoursList.forEach(function (x) {
-          const cell = document.createElement('div'); cell.className = 'hr-cell'; cell.setAttribute('data-branch', x[0]);
-          const b = document.createElement('button');
-          b.type = 'button'; b.className = 'sp-btn hr-hour';
-          const han = document.createElement('div'); han.className = 'hr-hour-han'; han.textContent = x[0]; b.appendChild(han);
-          if (x[1]) { const t = document.createElement('div'); t.className = 'hr-hour-time'; t.textContent = x[1]; b.appendChild(t); }
-          if (x[2]) b.appendChild(hrExtraEl(x[2]));
-          b.onclick = function () { hrOpenHour(x[0]); };
-          hrColourButton(b, results[x[0]]);
-          cell.appendChild(b);
-          grid.appendChild(cell);
-        });
-        hrMarkNow();
-      });
-    });
-  });
-}
-
-function hrOpenHour(branch) {
-  if (!hrCurrent || !hrTierOK()) return;
-  const cur = hrCurrent, key = hrKey(cur) + '|' + branch;
-  if (hrHourCache[key]) { hrShowHour(hrHourCache[key]); return; }
-  hrBusyShow('Loading');
-  gasJsonp('action=hour&y=' + cur.y + '&m=' + cur.m + '&d=' + cur.d + '&h=' + encodeURIComponent(branch) + '&email=' + encodeURIComponent(hrSavedEmail()), function (data) {
-    hrBusyHide();
-    if (hrCurrent !== cur) return;
-    if (data && data.error === 'tier') { hrTierOK(); return; }
-    if (data && (data.error === 'no_year' || data.error === 'no_date')) { hrShowPop('Hours not available', '', 'No hours data was found for this date.'); return; }
-    if (!data || data.error) { hrShowPop('Something went wrong', '', 'The server replied: ' + ((data && data.error) || 'unknown') + ' (the backend may need to be redeployed).'); return; }
-    hrHourCache[key] = data;
-    hrShowHour(data);
-  }, function (err) { hrBusyHide(); hrShowPop('Connection problem', '', 'The server could not be reached (' + err + '). Please try again.'); }, 25000);
-}
-
-// Arrow icons (Lucide, ISC licence) — drawn as SVG so they stay sharp and take the button's colour
-const HR_ARROW_LEFT  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
-const HR_ARROW_RIGHT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
-
-function hrBuildInfo(box, data) {
+function kmRenderWeek(days) {
+  const box = document.getElementById('km-list');
   box.innerHTML = '';
-  const mk = function (cls, txt) { const d = document.createElement('div'); d.className = cls; if (txt !== undefined) d.textContent = txt; return d; };
-  const arrow = function (icon, label, delta) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'sp-btn hr-arrow'; b.innerHTML = icon;
-    b.setAttribute('aria-label', label); b.disabled = hrBusy;
-    b.onclick = function () { hrStep(delta); };
-    return b;
-  };
-  const bar = mk('hr-datebar');
-  const dbox = mk('hr-datebox');
-  dbox.appendChild(mk('hr-res-date', '📅 ' + HR_MONTHS_SHORT[data.m - 1] + ' ' + data.d + ', ' + data.y));
-  dbox.appendChild(mk('hr-res-lunar', '🌙 ' + (data.lunarDay || '—') + ' (D) - ' + (data.lunarMonth || '—') + ' (M)'));
-  bar.appendChild(arrow(HR_ARROW_LEFT, 'Previous day', -1));
-  bar.appendChild(dbox);
-  bar.appendChild(arrow(HR_ARROW_RIGHT, 'Next day', 1));
-  box.appendChild(bar);
-  const g = data.ganzhi || {};
-  const pil = mk('hr-pillars');
-  [['Year', g.year], ['Month', g.month], ['Day', g.day]].forEach(function (x) {
-    if (!x[1]) return;
-    const b = mk('hr-pillar');
-    b.appendChild(mk('hr-cap', x[0]));
-    b.appendChild(hrGlossEl(x[1]));
-    pil.appendChild(b);
-  });
-  box.appendChild(pil);
-  if (data.twelveDO) {
-    const dd = mk('hr-12do');
-    dd.appendChild(mk('hr-cap', '12DO'));
-    dd.appendChild(hrGlossEl(data.twelveDO));
-    box.appendChild(dd);
-  }
+  days.forEach(function (d, i) { box.appendChild(kmDayButton(d, i)); });
 }
 
-
-// ── Dictionary: hanviet.txt  (term | Han Viet | English) ──
-let hrDict = {};
-let hrDictN = {};   // same entries, keyed by the normalised full text (used for star names)
-function hrStarKey(s) { return hrNorm(s).replace(/\s+/g, ' ').trim(); }
-function hrLoadDict() {
-  return fetch('/Go5.SHARED/hanviet.txt', { cache: 'no-cache' })
-    .then(function (r) { return r.ok ? r.text() : ''; })
-    .catch(function () { return ''; })
-    .then(function (txt) {
-      txt.split(/\r?\n/).forEach(function (l) {
-        l = l.trim();
-        if (!l || l.charAt(0) === '#') return;
-        const p = l.split('|').map(function (x) { return x.trim(); });
-        if (p[0]) { hrDict[p[0]] = { hv: p[1] || '', en: p[2] || '' }; hrDictN[hrStarKey(p[0])] = hrDict[p[0]]; }
-      });
-    });
-}
-// Looks up the Chinese characters of a text (emoji/spaces ignored); falls back to character-by-character Han Viet
-function hrGloss(text) {
-  const key = (String(text).match(/\p{Script=Han}/gu) || []).join('');
-  if (!key) return { hv: '', en: '' };
-  if (hrDict[key]) return hrDict[key];
-  const parts = Array.from(key).map(function (c) { return hrDict[c] && hrDict[c].hv; });
-  if (parts.every(Boolean)) return { hv: parts.join(' '), en: '' };
-  return { hv: '', en: '' };
-}
-// Han Viet + English of a star name (full name match); empty when the name is not listed
-function hrStarGloss(text) { return hrDictN[hrStarKey(text)] || { hv: '', en: '' }; }
-// Chinese text with Han Viet and English underneath (lines that are empty are skipped)
-function hrGlossEl(text) {
-  const wrap = document.createElement('div');
-  wrap.className = 'han-gloss';
-  const h = document.createElement('div');
-  h.className = 'han hr-han';
-  h.textContent = text;
-  hrPaint(h, text);
-  wrap.appendChild(h);
-  const g = hrGloss(text);
-  if (g.hv) { const d = document.createElement('div'); d.className = 'han-gloss-hv'; d.textContent = g.hv; wrap.appendChild(d); }
-  if (g.en) { const d = document.createElement('div'); d.className = 'han-gloss-en'; d.textContent = g.en; wrap.appendChild(d); }
-  return wrap;
+// Looks up the 7 days straight away (on every visit to the date selection page; skipped when it is already loaded for today)
+function kmLoadWeek() {
+  const t = kmOffsetDate(0), key = t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate();
+  if (kmLoadedKey === key && kmWeek.length) return;
+  const waiting = [];
+  for (let i = 0; i < KM_DAYS; i++) { const d = kmOffsetDate(i); waiting.push({ y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), wait: true }); }
+  kmRenderWeek(waiting);
+  kmBusyShow('Loading');
+  gasJsonp('action=kami&y=' + t.getFullYear() + '&m=' + (t.getMonth() + 1) + '&d=' + t.getDate() + '&n=' + KM_DAYS + '&email=' + encodeURIComponent(kmSavedEmail()), function (data) {
+    kmBusyHide();
+    if (!data || !Array.isArray(data.days)) {
+      kmRenderWeek(waiting.map(function (w) { return { y: w.y, m: w.m, d: w.d, error: 'no_date' }; }));
+      kmShowPop('Something went wrong', '', data && data.error === 'not_registered' ? 'Your account is not registered.' : 'The server replied: ' + ((data && data.error) || 'unexpected answer') + ' (the backend may need to be redeployed).');
+      return;
+    }
+    kmWeek = data.days; kmLoadedKey = key;
+    kmRenderWeek(kmWeek);
+  }, function (err) {
+    kmBusyHide();
+    kmRenderWeek(waiting.map(function (w) { return { y: w.y, m: w.m, d: w.d, error: 'no_date' }; }));
+    kmShowPop('Connection problem', '', 'The server could not be reached (' + err + '). Please try again.');
+  }, 25000);
 }
 
-
-const HR_COLOR_RULES_BUILTIN = [['中宮', '#000000'], ['Y.G.', '#ff5f15'], ['轉', '#ff0000'], ['廢', '#ff0000'], ['閉', '#ff6161'], ['破', '#ff6161']];
-let hrColorRules = HR_COLOR_RULES_BUILTIN.slice();
-function hrLoadColors() {
-  return fetch('/Go5.SHARED/textcolors.txt', { cache: 'no-cache' })
-    .then(function (r) { return r.ok ? r.text() : ''; })
-    .catch(function () { return ''; })
-    .then(function (txt) {
-      const rules = [];
-      txt.split(/\r?\n/).forEach(function (l) {
-        l = l.trim();
-        if (!l || l.charAt(0) === '#') return;
-        const p = l.split('|').map(function (x) { return x.trim(); });
-        if (p[0] && /^#[0-9a-fA-F]{3,8}$/.test(p[1] || '')) rules.push([p[0], p[1]]);
-      });
-      if (rules.length) hrColorRules = rules;
-    });
-}
-// Compare in a normalised form: compatibility characters (e.g. ㊥ = 中), invisible marks and a leading BOM are ignored
-function hrNorm(s) { return String(s).replace(/^\uFEFF/, '').normalize('NFKC').replace(/[\u200B-\u200D\uFE0E\uFE0F\uFEFF]/g, ''); }
-function hrColorFor(text) {
-  const t = hrNorm(text);
-  for (let i = 0; i < hrColorRules.length; i++) if (t.indexOf(hrNorm(hrColorRules[i][0])) !== -1) return hrColorRules[i][1];
-  return '';
-}
-// Colour an element by its text; coloured text also gets the crisp glow (shared CSS: .glow-crisp / .glow-crisp-dark)
-function hrPaint(el, text) {
-  const c = hrColorFor(text);
-  if (!c) return;
-  el.style.color = c;
-  el.classList.add(/^#0{3}(0{3})?$/.test(c) ? 'glow-crisp-dark' : 'glow-crisp');
+// Any other date (calendar or the three fields): look it up and show the advice in the pop-up
+function kmLookupDate(y, m, d) {
+  if (kmBusy) return;
+  kmBusy = true; document.getElementById('km-lookup').disabled = true; kmBusyShow('Searching');
+  const done = function () { kmBusy = false; document.getElementById('km-lookup').disabled = false; kmBusyHide(); };
+  gasJsonp('action=kami&y=' + y + '&m=' + m + '&d=' + d + '&n=1&email=' + encodeURIComponent(kmSavedEmail()), function (data) {
+    done();
+    if (data && data.error === 'bad_date') { kmShowPop('Invalid date', '', 'Please choose a valid date.'); return; }
+    if (!data || !Array.isArray(data.days) || !data.days[0]) { kmShowPop('Something went wrong', '', 'The server replied: ' + ((data && data.error) || 'unexpected answer') + '.'); return; }
+    kmShowDay(data.days[0]);
+  }, function (err) { done(); kmShowPop('Connection problem', '', 'The server could not be reached (' + err + '). Please try again.'); }, 25000);
 }
 
+function kamiEnter() { kmFsToggleEnter(); goTo('screen-kami-main'); document.getElementById('km-back-row').style.display = kmFromKosame() ? 'flex' : 'none'; kmLoadWeek(); }
+function kmFsToggleEnter() { if (kmFsOK() && !kmFsOn()) kmFsToggle(); }
 
-// One column of lines; empty lines keep their space, "....." lines are drawn faint
-function hrStarCol(lines, cls) {
-  const col = document.createElement('div');
-  col.className = 'star-col' + (cls ? ' ' + cls : '');
-  (lines || []).forEach(function (t) {
-    const d = document.createElement('div');
-    d.className = 'star-line' + (/^\.{3,}$/.test(t) ? ' sep' : '');
-    d.textContent = t;
-    col.appendChild(d);
-  });
-  return col;
-}
-
-
-function hrShowHour(data) {
-  const info = hrHourInfo(data.hour);
-  hrBuildInfo(document.getElementById('hr-hour-info'), hrInfoData());
-  const head = document.getElementById('hr-hour-head');
-  head.innerHTML = '';
-  head.appendChild(hrGlossEl(data.label || data.hour));
-  if (info[1]) { const r = document.createElement('div'); r.className = 'hr-hour-range'; r.textContent = '🕖 ' + info[1]; head.appendChild(r); }
-
-  // data checks: tell the Admin when the sheet cell does not belong to this date / hour
-  const w = [];
-  (data.warnings || []).forEach(function (k) {
-    if (k === 'date') w.push('⚠️ The date in the Hours sheet (' + (data.sheetDate || '?') + ') does not match this date. Admin, please check the data.');
-    else if (k === 'hour') w.push('⚠️ The hour label in the Hours sheet (' + (data.label || '?') + ') does not match ' + data.hour + '. Admin, please check the data.');
-    else if (k === 'header') w.push('⚠️ The first line of this Hours cell could not be read. Admin, please check the data.');
-  });
-  const wb = document.getElementById('hr-hour-warn');
-  wb.innerHTML = '';
-  w.forEach(function (t) { const d = document.createElement('div'); d.textContent = t; wb.appendChild(d); });
-  wb.style.display = w.length ? 'block' : 'none';
-
-  const cols = document.getElementById('hr-hour-cols');
-  cols.innerHTML = '';
-  cols.className = 'star-cols' + (data.ok ? ' is-ok' : '');
-  cols.appendChild(hrStarCol(data.good, 'star-good'));
-  cols.appendChild(hrStarCol(data.bad, 'star-bad'));
-
-  const q = document.getElementById('hr-qmdj-cols');
-  q.innerHTML = '';
-  q.appendChild(hrStarCol(data.qmdjLeft));
-  q.appendChild(hrStarCol(data.qmdjRight));
-  const f = document.getElementById('hr-qmdj-100f');
-  f.innerHTML = '';
-  if (data.f100 && data.f100.length) {
-    const cap = document.createElement('div'); cap.className = 'hr-cap'; cap.textContent = '100F'; f.appendChild(cap);
-    data.f100.forEach(function (t) { const d = document.createElement('div'); d.textContent = t; f.appendChild(d); });
-    f.style.display = 'block';
-  } else f.style.display = 'none';
-
-  document.getElementById('hr-qmdj-box').classList.remove('open');      // always starts folded
-  document.getElementById('hr-qmdj-toggle').classList.remove('open');
-  goTo('screen-hour-hour');
-}
-
-function hrQmdjToggle() {
-  const b = document.getElementById('hr-qmdj-toggle'), box = document.getElementById('hr-qmdj-box');
-  const open = !box.classList.contains('open');
-  box.classList.toggle('open', open); b.classList.toggle('open', open);
-  if (open) setTimeout(function () { try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 50);
-}
-
-
-// ── Init ──
 document.addEventListener('click', function(e) {
   const popup = document.getElementById('logout-popup');
   const corner = document.getElementById('profile-corner');
   if (popup && popup.style.display === 'flex' && corner && !popup.contains(e.target) && !corner.contains(e.target)) popup.style.display = 'none';
-  // the logo of the header goes back one page from the inner screens
-  if (e.target.closest && e.target.closest('.sp-header[data-home] .sp-header-logo')) {
-    const id = (document.querySelector('.screen.active') || {}).id;
-    if (id === 'screen-hour-hour') goTo('screen-hour-hours'); else if (id === 'screen-hour-hours') hrBackFromHours();
-  }
 });
 
-function hrStart() {
-  const pop = document.getElementById('hr-pop');
-  pop.addEventListener('click', function (e) { if (e.target === pop || e.target.closest('.sp-pop-x')) hrClosePop(); });
-  hrPicker = SPGo.datePicker({
-    mount: document.getElementById('hr-picker'), label: 'Or pick another date:', yearsBack: 5, yearsAhead: 8, weekStart: 1,
-    selected: function () { return hrCurrent; },
-    onPick: function () { hrGo(); }
+function kmStart() {
+  const pop = document.getElementById('km-pop');
+  pop.addEventListener('click', function (e) { if (e.target === pop || e.target.closest('.sp-pop-x')) kmClosePop(); });   // X or the dark area
+  kmPicker = SPGo.datePicker({
+    mount: document.getElementById('km-picker'), label: 'Or pick another date:',
+    onPick: function (y, m, d) { kmLookupDate(y, m, d); }
   });
-  hrUpdateQuickLabels();
-  hrLoadDict(); hrLoadColors(); hrReady = Promise.all([hrLoadHours(), hrLoadRules()]);
-  SPGo.splash({ list: 'splashes.txt', fallback: [], key: 'jikan_last_splash', splash: 'hour-splash-bg' });
+  document.getElementById('km-lookup').addEventListener('click', function () { const v = kmPicker.get(); kmLookupDate(v.y, v.m, v.d); });
+  SPGo.splash({ list: 'splashes.txt', fallback: ['https://i.postimg.cc/6pZ3W739/Boddhisattva-haircut-fpmt-org-image.png'], key: 'kami_last_splash', splash: 'kami-splash-bg' });
   SPGo.footer();
   SPGo.header();
   checkOAuthReturn();
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hrStart); else hrStart();
-
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kmStart); else kmStart();
 </script>
 </body>
 </html>
