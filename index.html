@@ -64,6 +64,7 @@
 .km-day { flex: 0 1 auto; width: auto; max-width: calc(50% - 6px); min-width: 0; padding: 14px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; font: inherit; }
 .km-day .km-tag   { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700; letter-spacing: 0.08em; }   /* biggest text of the button */
 .km-day .km-date  { font-family: 'Crimson Pro', serif; font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
+.km-day .sp-hint { margin: 0; }
 .km-day .km-title { font-family: 'Crimson Pro', serif; font-size: 15px; font-weight: 400; font-style: normal; line-height: 1.3; text-transform: none; }
 .km-day .km-label { font-family: var(--font-oracle); font-size: 22px; font-weight: 400; font-style: normal; line-height: var(--hand-line); letter-spacing: 0; text-transform: none; }   /* advice for the date = Handwritten content text */
 .km-day .km-cut   { font-size: 22px; margin-top: 2px; letter-spacing: 2px; }
@@ -382,7 +383,10 @@ function kmBusyShow(t) { document.getElementById('km-busy-text').textContent = t
 function kmBusyHide() { document.getElementById('km-busy').classList.remove('show'); }
 
 // Pop-up: full advice of a day (or a message)
-function kmShowPop(title, sub, text) {
+function kmShowPop(title, sub, text, isAdvice) {
+  // advice = handwritten content; anything else (errors, "not available") = UI status text
+  document.getElementById('km-pop-title').classList.toggle('sp-status', !isAdvice);
+  document.getElementById('km-pop-text').classList.toggle('sp-status', !isAdvice);
   document.getElementById('km-pop-title').textContent = title;
   document.getElementById('km-pop-sub').textContent = sub || '';
   document.getElementById('km-pop-sub').style.display = sub ? 'block' : 'none';
@@ -393,7 +397,7 @@ function kmClosePop() { document.getElementById('km-pop').style.display = 'none'
 function kmShowDay(day) {
   const dt = KM_MONTHS[day.m - 1] + ' ' + day.d + ', ' + day.y;
   if (day.error) { kmShowPop(dt, '', day.error === 'no_year' ? 'The data for ' + day.y + ' is not available yet. Please check back later.' : 'No advice was found for this date.'); return; }
-  kmShowPop(dt, day.positive ? '💇‍♀️💇‍♂️ Good day for a haircut' : '', day.text);
+  kmShowPop(dt, day.positive ? '💇‍♀️💇‍♂️ Good day for a haircut' : '', day.text, true);
 }
 
 function kmDayButton(day, i) {
@@ -409,7 +413,7 @@ function kmDayButton(day, i) {
   else {
     if (day.title) add('km-title', day.title + ':');
     if (day.label) add('km-label', kmSentence(day.label));
-    if (!day.title && !day.label) add('km-title', 'Tap to read');
+    if (!day.title && !day.label) add('sp-hint', 'Tap to read');
     if (day.positive) { b.classList.add('is-pos', 'sp-btn--invite'); add('km-cut', KM_CUT); }
   }
   b.onclick = function () { kmShowDay(day); };
