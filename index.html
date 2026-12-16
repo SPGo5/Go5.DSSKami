@@ -375,7 +375,7 @@ let kmBusy = false, kmPicker = null, kmLoadedKey = '', kmWeek = [];
 // "FEELING HAPPY" -> "Feeling happy" (regular text, not all caps)
 function kmSentence(t) { t = String(t).toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); }
 function kmPad2(n) { return (n < 10 ? '0' : '') + n; }
-function kmOffsetDate(off) { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + off); }
+function kmOffsetDate(off) { const t = SPGo.cmToday(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() + off); }
 function kmDateText(d) { return kmPad2(d.m) + '/' + kmPad2(d.d) + '/' + d.y; }
 function kmSavedEmail() { try { return (JSON.parse(localStorage.getItem('go_saved_user')) || {}).email || ''; } catch (e) { return ''; } }
 function kmBusyShow(t) { document.getElementById('km-busy-text').textContent = t || 'Loading'; document.getElementById('km-busy').classList.add('show'); }
